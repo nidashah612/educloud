@@ -64,3 +64,6 @@ Economic validation (cost per user/request, provider profit, customer saving, me
 
 ## 8. Differences from the Assignment 2 design
 Docker Compose + nginx on one machine instead of AWS EKS/ALB/RDS; manual (or script-based) scaling instead of the Kubernetes HPA; Prometheus without Grafana; submission text stored in PostgreSQL instead of S3; email is a console log; dashboard is a single HTML page instead of React. Cost figures for AWS are estimates from published list prices.
+
+## Test runs
+results/ holds the measurements used in the report. results_run2/ and results_run3/ hold data from other test runs, kept for reference.
