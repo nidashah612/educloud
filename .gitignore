@@ -1,0 +1,5 @@
+fix_and_check.py
+backups/
+node_modules/
+__pycache__/
+*.zip

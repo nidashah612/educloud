@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,list courses,RemoteDisconnected('Remote end closed connection without response'),1348,2026-12-19T11:38:41Z,2026-12-19T11:41:15Z
+GET,analytics,RemoteDisconnected('Remote end closed connection without response'),480,2026-12-19T11:38:42Z,2026-12-19T11:41:15Z
+GET,list courses,HTTPError('500 Server Error: Internal Server Error for url: list courses'),1,2026-12-19T11:38:45Z,2026-12-19T11:38:45Z
+POST,login,RemoteDisconnected('Remote end closed connection without response'),26,2026-12-19T11:38:42Z,2026-12-19T11:41:15Z
+POST,enroll,RemoteDisconnected('Remote end closed connection without response'),210,2026-12-19T11:38:43Z,2026-12-19T11:41:15Z

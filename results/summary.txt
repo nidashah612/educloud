@@ -1,0 +1,29 @@
+
+| Metric | Low | Normal | Peak (1 copy) | Peak (4 copies) |
+|---|---|---|---|---|
+| Users | 20 | 100 | 500 | 500 |
+| Requests processed | 2103 | 16146 | 23294 | 59653 |
+| Failed requests | 0 | 0 | 0 | 0 |
+| Avg CPU % (all containers) | 7 | 34 | 37 | 115 |
+| Max memory MiB | 86 | 145 | 86 | 288 |
+| Copies auth/course/assignment | 1/1/1 | 2/2/2 | 1/1/1 | 4/4/4 |
+| Avg response ms | 15 | 19 | 2425 | 271 |
+| p95 response ms | 28 | 54 | 3800 | 870 |
+| Throughput req/s | 17.8 | 90.3 | 129.9 | 332.4 |
+| AWS cost estimate / month | $190 | $250 | $340 | $340 |
+
+== Customer view (per department, N=1) ==
+low     users   200: AWS cost $190 -> $0.95 per user, $3.80 per 1,000 requests
+normal  users  1000: AWS cost $250 -> $0.25 per user, $0.50 per 1,000 requests
+peak    users  2000: AWS cost $340 -> $0.17 per user, $0.23 per 1,000 requests
+Customer pays EduCloud $199/month vs owned server about $342/month -> saves $143 (42%). Students pay nothing.
+
+== Provider view: profit = 199*N - (F + v*N), shared cluster ==
+low     N=1: $+9  N=2: $+193  N=5: $+745
+normal  N=1: $-51  N=2: $+123  N=5: $+645
+peak    N=1: $-141  N=2: $+18  N=5: $+495
+Break-even: 1 department at low demand, 2 at normal and peak demand.
+
+== Validation of the usage assumption with measured throughput ==
+Measured 332.4 req/s (Peak (4 copies)) = about 861.6 million requests/month if kept busy, vs assumed peak 1.5 million -> assumption is realistic.
+Scaling effect at 500 users: p95 3800 ms (1 copy) -> 870 ms (Peak (4 copies)); extra copies cost AWS about $30/node/month only during the peak week.

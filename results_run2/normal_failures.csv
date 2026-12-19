@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,enroll,HTTPError('404 Client Error: Not Found for url: enroll'),1687,2026-12-19T10:37:34Z,2026-12-19T10:40:17Z

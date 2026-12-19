@@ -1,0 +1,5 @@
+global: { scrape_interval: 5s }
+scrape_configs:            # DNS discovery finds every running copy of each service
+  - { job_name: auth,       dns_sd_configs: [{ names: [auth],       type: A, port: 3000 }] }
+  - { job_name: course,     dns_sd_configs: [{ names: [course],     type: A, port: 3000 }] }
+  - { job_name: assignment, dns_sd_configs: [{ names: [assignment], type: A, port: 3000 }] }

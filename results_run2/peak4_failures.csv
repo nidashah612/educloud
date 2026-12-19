@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,list courses,RemoteDisconnected('Remote end closed connection without response'),328,2026-12-19T10:44:33Z,2026-12-19T10:47:00Z
+GET,analytics,RemoteDisconnected('Remote end closed connection without response'),111,2026-12-19T10:44:34Z,2026-12-19T10:46:57Z
+POST,login,RemoteDisconnected('Remote end closed connection without response'),8,2026-12-19T10:44:43Z,2026-12-19T10:46:44Z
+POST,enroll,HTTPError('404 Client Error: Not Found for url: enroll'),6463,2026-12-19T10:44:21Z,2026-12-19T10:47:01Z
+POST,enroll,RemoteDisconnected('Remote end closed connection without response'),65,2026-12-19T10:44:38Z,2026-12-19T10:47:00Z

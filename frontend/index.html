@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><title>EduCloud</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f3f6fa;color:#1b2a3a}
+header{background:#0f4c81;color:#fff;padding:12px 20px;display:flex;justify-content:space-between}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;padding:14px}
+section{background:#fff;border-radius:8px;padding:12px;box-shadow:0 1px 3px #0002}
+h3{margin:0 0 8px;color:#0f4c81}input,select,button{padding:6px;margin:2px 0}button{background:#0f4c81;color:#fff;border:0;border-radius:4px;cursor:pointer}
+pre{background:#eef2f7;padding:6px;border-radius:4px;max-height:150px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.hide{display:none}#log{max-height:220px}
+</style></head><body>
+<header><b>EduCloud – Academic Platform</b><span id="who">not logged in</span></header>
+<main>
+<section><h3>1. Login / Register</h3>
+<input id="email" placeholder="email" value="student1@edu.test"><br><input id="pw" type="password" placeholder="password" value="pass1234"><br>
+<select id="role"><option>student</option><option>faculty</option><option>admin</option></select>
+<button onclick="reg()">Register</button><button onclick="login()">Login</button></section>
+
+<section><h3>2. Courses & enrollment</h3>
+<div class="admin hide"><input id="ccode" placeholder="code" size=8><input id="ctitle" placeholder="title" size=14><input id="cseats" placeholder="seats" size=4 value="2"><button onclick="addCourse()">Create course</button></div>
+<div class="student hide"><input id="eid" placeholder="course id" size=8><button onclick="enroll()">Enroll</button><button onclick="drop()">Drop</button></div>
+<button onclick="courses()">Refresh courses</button><pre id="courses"></pre></section>
+
+<section><h3>3. Assignments & grading</h3>
+<div class="faculty hide"><input id="acid" placeholder="course id" size=6><input id="atitle" placeholder="title" size=14><button onclick="addAssign()">Create</button><br>
+<input id="gsid" placeholder="submission id" size=8><input id="grade" placeholder="grade" size=5><button onclick="doGrade()">Grade</button></div>
+<div class="student hide"><input id="said" placeholder="assignment id" size=8><input id="stext" placeholder="answer text" size=16><button onclick="submitA()">Submit</button><button onclick="mine()">My grades</button></div>
+<button onclick="assigns()">Refresh assignments</button><pre id="assigns"></pre></section>
+
+<section class="faculty hide"><h3>4. Attendance</h3>
+<input id="atc" placeholder="course id" size=6><input id="ats" placeholder="student id" size=6><select id="atp"><option value="true">present</option><option value="false">absent</option></select><button onclick="attend()">Record</button></section>
+
+<section><h3>5. Announcements & notifications</h3>
+<div class="admin hide"><input id="antitle" placeholder="title" size=12><input id="anbody" placeholder="body" size=14><button onclick="addAnn()">Post</button></div>
+<button onclick="notes()">Refresh</button><pre id="notes"></pre></section>
+
+<section><h3>6. Analytics dashboard</h3><button onclick="stats()">Load summary</button><pre id="stats"></pre></section>
+
+<section><h3>7. Cluster: which pod serves me?</h3><button onclick="pods()">Check (click several times)</button><pre id="pods"></pre></section>
+
+<section style="grid-column:1/-1"><h3>API log</h3><pre id="log"></pre></section>
+</main>
+<script>
+let token='',role='';const $=i=>document.getElementById(i),v=i=>$(i).value;
+async function api(m,p,b){const r=await fetch(p,{method:m,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:b?JSON.stringify(b):undefined});
+ let d={};try{d=await r.json()}catch{} $('log').textContent=m+' '+p+' -> '+r.status+' '+JSON.stringify(d).slice(0,160)+'\n'+$('log').textContent;return{ok:r.ok,s:r.status,d}}
+const show=(id,x)=>$(id).textContent=typeof x=='string'?x:JSON.stringify(x,null,1);
+function roles(){['student','faculty','admin'].forEach(r=>document.querySelectorAll('.'+r).forEach(e=>e.classList.add('hide')));document.querySelectorAll('.'+role).forEach(e=>e.classList.remove('hide'))}
+async function reg(){await api('POST','/api/auth/register',{email:v('email'),password:v('pw'),role:v('role')})}
+async function login(){const r=await api('POST','/api/auth/login',{email:v('email'),password:v('pw')});if(!r.ok)return;token=r.d.token;const p=JSON.parse(atob(token.split('.')[1]));role=p.role;$('who').textContent=v('email')+' ('+role+', id '+p.id+')';roles();courses()}
+async function courses(){show('courses',(await api('GET','/api/courses')).d)}
+async function addCourse(){await api('POST','/api/courses',{code:v('ccode'),title:v('ctitle'),seats:+v('cseats')});courses()}
+async function enroll(){await api('POST','/api/courses/enroll',{course_id:+v('eid')});courses()}
+async function drop(){await api('DELETE','/api/courses/enroll/'+v('eid'));courses()}
+async function assigns(){show('assigns',(await api('GET','/api/assignments')).d)}
+async function addAssign(){await api('POST','/api/assignments',{course_id:+v('acid'),title:v('atitle')});assigns()}
+async function submitA(){await api('POST','/api/assignments/'+v('said')+'/submit',{content:v('stext')})}
+async function mine(){show('assigns',(await api('GET','/api/submissions/mine')).d)}
+async function doGrade(){await api('PUT','/api/submissions/'+v('gsid')+'/grade',{grade:+v('grade')})}
+async function attend(){await api('POST','/api/attendance',{course_id:+v('atc'),student_id:+v('ats'),present:v('atp')=='true'})}
+async function addAnn(){await api('POST','/api/announcements',{title:v('antitle'),body:v('anbody')});notes()}
+async function notes(){const a=await api('GET','/api/announcements'),n=await api('GET','/api/notifications');show('notes',{announcements:a.d,notifications:n.d})}
+async function stats(){show('stats',(await api('GET','/api/analytics/summary')).d)}
+async function pods(){const o=[];for(const s of ['auth','courses','assignments']){const r=await fetch('/api/'+s+'/version');const d=await r.json();o.push(d.service+' v'+d.version+' -> pod '+d.pod)}$('pods').textContent=o.join('\n')+'\n(refresh to see different pods)'}
+</script></body></html>
